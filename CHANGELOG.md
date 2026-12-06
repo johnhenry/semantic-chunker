@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Internal
+
+- **`npm ci` works on Linux again.** `onnxruntime-node` (via the `@huggingface/transformers` devDependency) downloads CUDA binaries from GitHub releases in its Linux install script, and those assets now return 404. A project `.npmrc` sets `onnxruntime-node-install-cuda=skip`; CPU inference does not use them. Not part of the published package. Closes #20.
+
 ## 0.0.3 -- `hardSplit: "word"` (2026-10-20)
 
 ### Added
