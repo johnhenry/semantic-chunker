@@ -81,6 +81,17 @@ test("ChangePoint finds the boundary of a step change", () => {
   assert.deepStrictEqual(findSignificantDropoffsChangePoint(step), [5]);
 });
 
+test("ChangePoint can pick the last position", () => {
+  assert.deepStrictEqual(
+    findSignificantDropoffsChangePoint(toDropoffs([0, 0, 0, 0, 1])),
+    [5]
+  );
+  assert.deepStrictEqual(
+    findSignificantDropoffsChangePoint(toDropoffs([0, 1])),
+    [2]
+  );
+});
+
 test("Hampel flags the spike within its window", () => {
   // Same rationale as the MAD test above: the spike's window MAD is
   // exactly 0, so with the mad===0 guard the effective scaled MAD is

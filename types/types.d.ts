@@ -76,7 +76,7 @@ export interface SemanticOptions extends SentenceOptions {
   method?: DropoffMethod;
   /** Options for the chosen detection method. */
   methodOptions?: MethodOptions;
-  /** Number of trailing segments from the previous chunk to prepend to the next. Default 0. */
+  /** Number of trailing segments from the previous chunk to prepend to the next (fewer if `maxChunkSize` leaves no room). Default 0. */
   overlap?: number;
   /** Maximum chunk length in characters (0 disables). */
   maxChunkSize?: number;
