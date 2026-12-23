@@ -1,3 +1,5 @@
+import joinSegments, { overlapStart } from "./join-segments.mjs";
+
 /**
  * @typedef {import("../../types/types").Corpus} Corpus
  * @typedef {import("../../types/types").Dropoff} Dropoff
@@ -30,6 +32,11 @@ const segmentsFrom = (boundaries, length) => {
  * `semantic.mjs`) falls back to hard character-level splitting for any
  * chunk still over maxChunkSize after this pass, so the limit is never
  * silently exceeded even though this function can't enforce it alone.
+ * With `overlap`, the size checked against maxChunkSize includes the
+ * overlapped text, so chunks are split further to make room for it. Overlap
+ * that cannot fit beside a chunk's first segment is not counted (the caller
+ * drops it).
+ *
  * Undersized chunks (shorter than minChunkSize) are merged into the
  * neighbor across the more-similar (lower-dropoff) boundary. minChunkSize
  * is applied after maxChunkSize, so when the two conflict, minChunkSize
@@ -41,23 +48,21 @@ const segmentsFrom = (boundaries, length) => {
  * @param {Object} [options]
  * @param {number} [options.maxChunkSize=0] - Maximum chunk length in characters (0 disables).
  * @param {number} [options.minChunkSize=0] - Minimum chunk length in characters (0 disables).
+ * @param {number} [options.overlap=0] - Segments the caller prepends to each chunk.
+ * @param {Set<number>} [options.continuations] - Indices of segments that continue the one before.
  * @returns {number[]} The adjusted, sorted boundary list.
  */
 const enforceChunkSize = (
   corpus,
   boundaries,
   dropoffs,
-  { maxChunkSize = 0, minChunkSize = 0 } = {}
+  { maxChunkSize = 0, minChunkSize = 0, overlap = 0, continuations } = {}
 ) => {
   const dropoffAt = new Map(dropoffs.map((d) => [d.index, d.dropoff]));
   const textLength = (
     /** @type {number} */ start,
     /** @type {number} */ end
-  ) =>
-    corpus
-      .slice(start, end)
-      .map((c) => c[0])
-      .join(" ").length;
+  ) => joinSegments(corpus, start, end, continuations).length;
   let bounds = [...boundaries].sort((a, b) => a - b);
 
   if (maxChunkSize > 0) {
@@ -65,7 +70,12 @@ const enforceChunkSize = (
     while (changed) {
       changed = false;
       for (const [start, end] of segmentsFrom(bounds, corpus.length)) {
-        if (end - start > 1 && textLength(start, end) > maxChunkSize) {
+        const from = overlapStart(corpus, start, start + 1, {
+          overlap,
+          maxChunkSize,
+          continuations,
+        });
+        if (end - start > 1 && textLength(from, end) > maxChunkSize) {
           let best = start + 1;
           let bestValue = -Infinity;
           for (let i = start + 1; i < end; i++) {

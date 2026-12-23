@@ -18,6 +18,7 @@ import splitter from "./utility/splitter.mjs";
  */
 export const createDefaultChunker = ({ embed = nullEmbed, split = 0, hardSplit = "char" } = {}) => {
   return async function* (/** @type {string} */ text) {
+    if (!text) return;
     if (split) {
       for await (const chunk of splitter(text, split, hardSplit)) {
         yield [chunk, await embed(chunk)];

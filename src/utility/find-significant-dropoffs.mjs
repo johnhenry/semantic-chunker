@@ -217,7 +217,7 @@ const findSignificantDropoffsChangePoint = (dropoffs) => {
   let maxScore = 0;
   let changePointIndex = -1;
 
-  for (let i = 1; i < n - 1; i++) {
+  for (let i = 1; i < n; i++) {
     const mean1 =
       dropoffs.slice(0, i).reduce((sum, d) => sum + d.dropoff, 0) / i;
     const mean2 =

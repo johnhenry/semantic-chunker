@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Fixed
+
+- `semantic` with `split` inserted spaces inside words when rejoining the pieces of one sentence. Pieces are now rejoined as they were cut.
+- `overlap` with `maxChunkSize` cut chunks mid-word into fragments. The size limit now includes the overlapped text: chunks are split at segment boundaries to make room, and overlap segments that cannot fit are dropped.
+- `"Agentic"` never evaluated the boundary between the first and second segments.
+- `"ChangePoint"` could not select the last position, and returned nothing for a three-segment input.
+- Empty input: `semantic` and `full` no longer yield `[""]` or call `embed("")`; they yield nothing, as `sentence` does.
+- `embed/ollama` imports `ollama/browser` instead of the Node entry.
+
+Chunk output can differ from 0.0.3 for `split`, for `overlap` with `maxChunkSize`, and for the `"Agentic"` and `"ChangePoint"` methods.
+
+### Documentation
+
+- Readme: documented `hardSplit` on `sentence` and `full`, noted how `"MA"`, `"LM"` and the median-based methods behave, scoped the adapter import paths, and no longer says the unscoped package is deprecated (npm does not mark it so).
+
 ### Internal
 
 - **`npm ci` works on Linux again.** `onnxruntime-node` (via the `@huggingface/transformers` devDependency) downloads CUDA binaries from GitHub releases in its Linux install script, and those assets now return 404. A project `.npmrc` sets `onnxruntime-node-install-cuda=skip`; CPU inference does not use them. Not part of the published package. Closes #20.
@@ -111,8 +126,8 @@
 
 ## 0.0.0 -- npm scope migration (2026-08-25)
 
-Renamed from the unscoped `semantic-chunker` (last release 0.0.4, now
-deprecated) to `@johnhenry/semantic-chunker` on import into the @johnhenry
+Renamed from the unscoped `semantic-chunker` (last release 0.0.4)
+to `@johnhenry/semantic-chunker` on import into the @johnhenry
 family. Same library, same API — the version line restarts at 0.0.0: a new
 address and era, not a maturity signal.
 

@@ -182,3 +182,61 @@ test("hardSplit:'word' keeps maxChunkSize from cutting mid-word on a run-on segm
     for (const w of t.split(/\s+/).filter(Boolean)) assert.ok(words.has(w), `cut word: ${w}`);
   }
 });
+
+const flatEmbed = async () => [1];
+const texts = async (chunker, text) =>
+  (await collect(chunker, text)).map(([t]) => t);
+
+for (const hardSplit of ["char", "word"]) {
+  test(`semantic with split (${hardSplit}) rejoins pieces of one sentence without inserting spaces`, async () => {
+    const text = "Pigs like to roll around in mud. Rockets fly to space.";
+    assert.deepStrictEqual(
+      await texts(semantic({ embed: flatEmbed, split: 7, hardSplit }), text),
+      [text]
+    );
+  });
+}
+
+test("semantic with split measures maxChunkSize on the rejoined text", async () => {
+  const text = "Pigs like mud.";
+  assert.deepStrictEqual(
+    await texts(
+      semantic({ embed: flatEmbed, split: 3, maxChunkSize: text.length }),
+      text
+    ),
+    [text]
+  );
+});
+
+test("overlap counts towards maxChunkSize without cutting inside sentences", async () => {
+  const chunks = await texts(
+    semantic({ embed: mockEmbed, zScoreThreshold: 1, overlap: 1, maxChunkSize: 70 }),
+    PIG_ROCKET_DOC
+  );
+  for (const t of chunks) {
+    assert.ok(t.length <= 70, `chunk too long: ${t}`);
+    assert.ok(t.startsWith("Pigs") || t.startsWith("Rockets"), `fragment: ${t}`);
+    assert.ok(t.endsWith("."), `cut mid-sentence: ${t}`);
+  }
+  assert.ok(
+    chunks.some((t) => t.startsWith("Pigs sleep at noon. Rockets fly to space.")),
+    "overlap is kept where it fits"
+  );
+});
+
+test("overlap is dropped when it cannot fit beside the next sentence", async () => {
+  const chunks = await texts(
+    semantic({ embed: mockEmbed, overlap: 1, maxChunkSize: 25 }),
+    "Pigs like mud. Rockets fly to space."
+  );
+  assert.deepStrictEqual(chunks, ["Pigs like mud.", "Rockets fly to space."]);
+});
+
+test("empty input yields no chunks and does not call embed", async () => {
+  for (const factory of [semantic, sentence, full]) {
+    let calls = 0;
+    const embed = async () => (calls++, [1]);
+    assert.deepStrictEqual(await collect(factory({ embed }), ""), [], factory.name);
+    assert.strictEqual(calls, 0, factory.name);
+  }
+});
