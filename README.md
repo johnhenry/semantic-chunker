@@ -260,7 +260,7 @@ const chunker = semantic({
 > The `"Agentic"` method requires the optional peer dependency [`@huggingface/transformers`](https://www.npmjs.com/package/@huggingface/transformers) (`npm install @huggingface/transformers`), version 3 (3.1.2 or later) or 4. It is loaded lazily, so the rest of the library works without it.
 
 > [!WARNING]
-> Do not combine the `"Agentic"` method with the `@johnhenry/semantic-chunker/embed/xenova` adapter's Node-only `embed` convenience, or with `xenova({ transformers })` pointed at `@xenova/transformers`. The onnxruntime bindings shipped by `@xenova/transformers` (v2) and `@huggingface/transformers` (v3) conflict in the same process: once v3 has run inference, subsequent v2 inference hangs forever. When using `"Agentic"`, build your embedding function — and, if you also want the `xenova` adapter, call `xenova({ transformers })` — on `@huggingface/transformers` too (or use a non-onnx embedder such as Ollama).
+> Do not combine the `"Agentic"` method with the `@johnhenry/semantic-chunker/embed/xenova` adapter's Node-only `embed` convenience, or with `xenova({ transformers })` pointed at `@xenova/transformers`. The onnxruntime bindings shipped by `@xenova/transformers` (v2) and `@huggingface/transformers` (v3) conflict in the same process: once v3 has run inference, subsequent v2 inference hangs forever. Treat version 4 the same way. When using `"Agentic"`, build your embedding function — and, if you also want the `xenova` adapter, call `xenova({ transformers })` — on `@huggingface/transformers` too (or use a non-onnx embedder such as Ollama).
 
 The raw detection functions are also exported for direct use:
 
@@ -322,7 +322,7 @@ const embed = xenova({
 For **Node**, a zero-configuration convenience is still available — same call shape as before the adapter became a factory:
 
 > [!NOTE]
-> This `embed` convenience is superseded. It depends on `@xenova/transformers` 2, which has been replaced by `@huggingface/transformers` and has open `npm audit` findings in its dependencies with no fixed release. It still works and is unchanged, but `xenova({ transformers })` with `@huggingface/transformers`, shown above, is the recommended path. Removing `embed` will be considered for the next breaking release.
+> This `embed` convenience is superseded. It depends on `@xenova/transformers` 2, which has been replaced by `@huggingface/transformers` and has open `npm audit` findings in its dependencies with no fixed release. It still works and is unchanged, but `xenova({ transformers })` with `@huggingface/transformers`, shown above, is the recommended path. Embeddings from the two differ slightly (`@xenova/transformers` loads quantized weights by default), so if you have stored embeddings, either recompute them when you switch or pass `pipelineOptions: { dtype: "q8" }` to stay on the quantized weights. Removing `embed` will be considered for the next breaking release.
 
 ```javascript
 import { embed } from "@johnhenry/semantic-chunker/embed/xenova";
