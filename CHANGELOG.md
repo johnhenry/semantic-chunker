@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `@huggingface/transformers` 4 is accepted: the optional peer range is now `^3.1.2 || ^4.0.0`. Version 3 keeps working. Refs #21.
+
 ### Fixed
 
 - `semantic` with `split` inserted spaces inside words when rejoining the pieces of one sentence. Pieces are now rejoined as they were cut.
@@ -15,10 +19,12 @@ Chunk output can differ from 0.0.3 for `split`, for `overlap` with `maxChunkSize
 
 ### Documentation
 
+- Readme: the `embed` convenience in `embed/xenova` (which needs `@xenova/transformers` 2) is noted as superseded; `xenova({ transformers })` with `@huggingface/transformers` is the recommended path. `embed` itself is unchanged. Refs #21.
 - Readme: documented `hardSplit` on `sentence` and `full`, noted how `"MA"`, `"LM"` and the median-based methods behave, scoped the adapter import paths, and no longer says the unscoped package is deprecated (npm does not mark it so).
 
 ### Internal
 
+- The `@huggingface/transformers` devDependency moved to `^4.3.2`, which clears the `tar` audit finding. The five left come only from `@xenova/transformers` 2. Added an integration test for the `xenova` adapter on `@huggingface/transformers`. Refs #21.
 - **`npm ci` works on Linux again.** `onnxruntime-node` (via the `@huggingface/transformers` devDependency) downloads CUDA binaries from GitHub releases in its Linux install script, and those assets now return 404. A project `.npmrc` sets `onnxruntime-node-install-cuda=skip`; CPU inference does not use them. Not part of the published package. Closes #20.
 
 ## 0.0.3 -- `hardSplit: "word"` (2026-10-20)

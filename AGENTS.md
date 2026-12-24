@@ -34,8 +34,9 @@ offline examples as a smoke step; match that order locally.
 
 - **`@xenova/transformers` (v2) and `@huggingface/transformers` (v3) share
   onnxruntime bindings that conflict in one process.** Once v3 has run
-  inference, subsequent v2 inference hangs forever. Never combine the
-  `"Agentic"` detection method (v3) with the bundled `embed/xenova` adapter
+  inference, subsequent v2 inference hangs forever. Treat v4 (the current
+  devDependency) the same way. Never combine the `"Agentic"` detection method
+  (v3 or v4) with the bundled `embed/xenova` adapter
   (v2) in the same process, including in examples and tests -- use a non-onnx
   embedder (or `@huggingface/transformers`-backed one) alongside `"Agentic"`.
 - **Detection methods are a `switch`, not a registry.** Adding one means a
