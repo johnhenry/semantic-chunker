@@ -103,6 +103,32 @@ test("Semantic chunker with Ollama embedding", async (t) => {
   assert.ok(count > 0, "Should produce at least one chunk");
 });
 
+// Runs after the @xenova/transformers tests above, for the reason in the NOTE
+// below: no v2 inference may follow inference by @huggingface/transformers.
+test("Semantic chunker with xenova({ transformers }) on @huggingface/transformers", async (t) => {
+  const { xenova } = await import("../../embed/xenova.mjs");
+  let embed;
+  try {
+    const transformers = await import("@huggingface/transformers");
+    embed = xenova({ transformers });
+    await embed("warm up");
+  } catch {
+    return t.skip("@huggingface/transformers unavailable (offline or not installed)");
+  }
+  const document = await readTestDocument("three-little-pigs.txt");
+  const chunker = semantic({ embed, zScoreThreshold: 1 });
+
+  let count = 0;
+  for await (const [text, embedding] of chunker(document)) {
+    count++;
+    assert.ok(text.length > 0, "Chunk text should not be empty");
+    assert.strictEqual(embedding.length, 384, "gte-small embeddings have 384 dimensions");
+    const norm = Math.hypot(...embedding);
+    assert.ok(Math.abs(norm - 1) < 1e-3, `Embedding should be normalized, got norm ${norm}`);
+  }
+  assert.ok(count > 1, "Should produce more than one chunk");
+});
+
 // NOTE: This test runs LAST and uses an @huggingface/transformers-based
 // embedder rather than the Xenova adapter. The onnxruntime bindings shipped
 // by @xenova/transformers (v2) and @huggingface/transformers (v3) conflict:
