@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-26)
 
 ### Added
 
@@ -26,6 +26,15 @@ Chunk output can differ from 0.0.3 for `split`, for `overlap` with `maxChunkSize
 
 - The `@huggingface/transformers` devDependency moved to `^4.3.2`, which clears the `tar` audit finding. The five left come only from `@xenova/transformers` 2. Added an integration test for the `xenova` adapter on `@huggingface/transformers`. Refs #21.
 - **`npm ci` works on Linux again.** `onnxruntime-node` (via the `@huggingface/transformers` devDependency) downloads CUDA binaries from GitHub releases in its Linux install script, and those assets now return 404. A project `.npmrc` sets `onnxruntime-node-install-cuda=skip`; CPU inference does not use them. Not part of the published package. Closes #20.
+
+### Upgrading
+
+- `^0.0.3` matches only `0.0.3`; change the range.
+- Chunks can differ from 0.0.3 for `split`, for `overlap` with `maxChunkSize`,
+  and for `"Agentic"` and `"ChangePoint"`. If you store chunks or their
+  embeddings, chunk those texts again instead of mixing old and new ones.
+- `semantic` and `full` yield nothing for empty input. Before, they yielded
+  one empty chunk.
 
 ## 0.0.3 -- `hardSplit: "word"` (2026-10-20)
 
